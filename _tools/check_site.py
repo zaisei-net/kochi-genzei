@@ -36,7 +36,7 @@ import urllib.error
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import urldefrag, urlsplit, unquote
+from urllib.parse import quote, urldefrag, urlsplit, unquote
 
 SITE_PREFIX = "/kochi-genzei/"
 SITE_ORIGIN = "https://zaisei-net.github.io"
@@ -478,6 +478,7 @@ def tree_from_ref(repo: Path, ref: str, dest: Path) -> bool:
 
 
 def fetch_status(url: str, timeout: float) -> tuple[int | None, str]:
+    url = quote(url, safe=":/?#[]@!$&'()*+,;=%~")  # 日本語を含む URL を送れる形にする
     headers = {"User-Agent": "Mozilla/5.0 (compatible; kochi-genzei-linkcheck/1.0)",
                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
     last = ""
