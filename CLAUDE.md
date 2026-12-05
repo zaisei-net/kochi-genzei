@@ -19,6 +19,15 @@ git push origin main
 
 push するだけで GitHub Pages が自動デプロイされる。
 
+### 公開前検査（push の前に自動で走る）
+
+- `git push` のたびに `.githooks/pre-push` が `_tools/check_site.py` を実行し、誤りがあれば push を止める。検査対象は push される commit の内容（作業ツリーではない）。
+- 検査の内容：HTML の構文（タグの対応、重複 id、インラインの JavaScript の構文）、JSON の構文、内部リンクとアンカーの切れ、必須項目（lang・viewport・GA・topbar、子ページのパンくず、選挙ウォッチページの方針文とカウントダウン、「１円の増税」の表記）。
+- 外部リンクは、push 先に無かった新しいものだけを2秒以上の間隔で確かめ、失敗は警告にとどめる（push は止めない）。全件の確認は `python -I _tools/check_site.py --external all`。
+- 新しく clone した場所では一度だけ `git config core.hooksPath .githooks` を実行する。
+- 止められたら「誤り」の行を直して commit し直す。`--no-verify` で検査を飛ばさない。
+- 転送ページや印刷用ページなど、サイト共通の作りを求めないページは `_tools/check_site.py` の `TEMPLATE_EXEMPT` に足す。
+
 ## ディレクトリ構造
 
 ```
